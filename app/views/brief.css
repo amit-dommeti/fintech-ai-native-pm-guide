@@ -1,0 +1,394 @@
+.brief-builder {
+  --brief-sheet: #fffefb;
+  --brief-green: #215543;
+  --brief-wash: #eff2eb;
+  margin: 2.5rem 0 4rem;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.brief-builder :where(p, h1, h2, h3) {
+  margin: 0;
+}
+.brief-builder button {
+  cursor: pointer;
+}
+.brief-builder button:disabled {
+  cursor: default;
+  opacity: 0.56;
+}
+.brief-builder :focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+.brief-builder [hidden] {
+  display: none;
+}
+.brief-top,
+.brief-bar,
+.brief-buttons,
+.brief-toolbar,
+.brief-gaps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.brief-top {
+  align-items: end;
+  gap: 1.5rem;
+  margin-bottom: 1.85rem;
+}
+.brief-top > div {
+  flex: 1 1 28rem;
+}
+.brief-top h1 {
+  font: 400 clamp(2.55rem, 5.4vw, 4.6rem)/1.03 var(--serif);
+  letter-spacing: -0.05em;
+  margin: 0.5rem 0 0.85rem;
+}
+.brief-top div > p:last-child {
+  max-width: 52ch;
+  font-size: 1.1rem;
+}
+.brief-privacy {
+  flex: 0 1 23rem;
+  border-left: 2px solid var(--line);
+  padding-left: 1rem;
+  font-size: 0.925rem;
+  color: var(--muted);
+}
+.brief-privacy strong {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 0.15rem;
+}
+.brief-picks,
+.brief-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.brief-picks {
+  margin-bottom: 1.4rem;
+}
+.brief-picks button,
+.brief-steps button {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 0.6rem;
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 650;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-height: 3.25rem;
+  padding: 0.75rem;
+}
+.brief-picks button:hover,
+.brief-steps button:hover {
+  border-color: var(--ink);
+}
+.brief-picks button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.brief-picks i {
+  border: 1px solid currentColor;
+  font-style: normal;
+  font-weight: 500;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  padding: 0.1rem 0.32rem;
+}
+.brief-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr);
+  align-items: start;
+  gap: clamp(1.2rem, 3vw, 2.3rem);
+}
+.brief-editor,
+.brief-preview,
+.brief-paper {
+  min-width: 0;
+  scroll-margin-top: 6.4rem;
+}
+.brief-editor {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(1rem, 2vw, 1.65rem);
+}
+.brief-bar h2 {
+  font-size: 1.35rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+.brief-builder .brief-link {
+  background: none;
+  border: 0;
+  padding: 0.25rem 0;
+  border-radius: 0;
+  color: var(--brief-green);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.brief-builder .brief-link:disabled {
+  text-decoration: none;
+}
+.brief-steps {
+  margin: 1.1rem 0 1.45rem;
+  gap: 0.25rem;
+}
+.brief-steps button {
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+  font-size: 0.94rem;
+  min-height: 44px;
+  padding: 0.55rem 0.1rem;
+  color: var(--muted);
+}
+.brief-steps button[aria-pressed="true"] {
+  border-color: var(--red);
+  color: var(--red);
+}
+.brief-field {
+  margin-bottom: 1.15rem;
+}
+.brief-field label,
+.brief-field small {
+  display: block;
+}
+.brief-field label {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 680;
+}
+.brief-field small {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin: 0.12rem 0 0.48rem;
+}
+.brief-field :is(input, textarea) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  resize: vertical;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.47;
+  color: var(--ink);
+  background: var(--brief-sheet);
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #bfc1b8;
+  border-radius: 8px;
+  scroll-margin-top: 9rem;
+}
+.brief-field textarea {
+  min-height: 6rem;
+  field-sizing: content;
+}
+.brief-field input {
+  min-height: 3rem;
+}
+.brief-challenge {
+  margin: 0 0 1.2rem;
+  background: var(--brief-wash);
+  padding: 1rem;
+  border-radius: 10px;
+  font-size: 0.94rem;
+  color: var(--brief-green);
+}
+.brief-challenge summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.brief-challenge p {
+  margin: 0.7rem 0;
+  color: var(--ink);
+}
+.brief-buttons {
+  gap: 0.6rem;
+}
+.brief-buttons :is(.action, .minor) {
+  min-height: 42px;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.93rem;
+}
+.brief-toolbar {
+  margin: 0.15rem 0 1rem;
+}
+.brief-count {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.brief-gaps {
+  justify-content: start;
+  gap: 0.25rem 0.8rem;
+  font-size: 0.9rem;
+  margin-bottom: 0.8rem;
+}
+.brief-gaps:empty {
+  display: none;
+}
+.brief-gaps strong {
+  color: var(--red);
+}
+.brief-paper {
+  background: var(--brief-sheet);
+  padding: clamp(1.3rem, 3.45vw, 2.55rem);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--brief-green);
+  box-shadow: 0 5px 12px #40351e07;
+  overflow-wrap: anywhere;
+}
+.brief-paper .brief-folio,
+.brief-part h3 {
+  color: var(--brief-green);
+  font: 600 0.78rem/1.45 var(--mono);
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.brief-paper h2 {
+  margin: 0.9rem 0 1.25rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--line);
+  font: 400 clamp(1.8rem, 3.1vw, 2.65rem)/1.07 var(--serif);
+  letter-spacing: -0.035em;
+}
+.brief-part {
+  margin-top: 1.25rem;
+}
+.brief-part p {
+  margin-top: 0.28rem;
+  line-height: 1.53;
+  font-size: 1rem;
+  white-space: pre-wrap;
+}
+.brief-part:first-of-type p {
+  font-weight: 600;
+}
+.brief-part em {
+  color: var(--red);
+}
+.brief-back {
+  margin-top: 0.8rem;
+}
+
+@media (max-width: 860px) {
+  .brief-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+  }
+  .brief-top {
+    gap: 1.1rem;
+  }
+  .brief-privacy {
+    flex: 1 1 100%;
+  }
+  .brief-picks button {
+    font-size: 0.94rem;
+    gap: 0.25rem;
+  }
+}
+@media (max-width: 520px) {
+  .brief-builder {
+    margin-top: 1.65rem;
+  }
+  .brief-top div > p:last-child {
+    font-size: 1rem;
+  }
+  .brief-picks {
+    gap: 0.3rem;
+    margin-bottom: 0.9rem;
+  }
+  .brief-picks button {
+    font-size: 0.875rem;
+    padding: 0.62rem 0.15rem;
+  }
+  .brief-editor {
+    padding: 0.9rem;
+  }
+  .brief-buttons,
+  .brief-bar {
+    gap: 0.45rem;
+  }
+  .brief-steps button {
+    font-size: 0.86rem;
+  }
+  .brief-buttons :is(.action, .minor) {
+    font-size: 0.88rem;
+    padding: 0.62rem;
+  }
+  .brief-toolbar .brief-buttons {
+    width: 100%;
+  }
+  .brief-toolbar .action {
+    flex-grow: 1;
+  }
+  .brief-paper {
+    padding: 1.1rem;
+  }
+}
+
+@media print {
+  body:has(.brief-builder) > :not(main),
+  .brief-builder
+    :is(
+      .brief-top,
+      .brief-picks,
+      .brief-editor,
+      .brief-toolbar,
+      .brief-gaps,
+      .brief-back
+    ) {
+    display: none !important;
+  }
+  body:has(.brief-builder),
+  body:has(.brief-builder) > main,
+  .brief-builder,
+  .brief-layout,
+  .brief-preview,
+  .brief-paper {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    background: white !important;
+    box-shadow: none !important;
+    border: none !important;
+    color: black !important;
+  }
+  .brief-paper h2 {
+    font-size: 22pt;
+    margin: 8pt 0;
+    padding-bottom: 7pt;
+  }
+  .brief-paper .brief-folio,
+  .brief-part h3 {
+    font-size: 9pt;
+    color: black;
+  }
+  .brief-part {
+    margin-top: 11pt;
+    break-inside: avoid;
+  }
+  .brief-part p {
+    font-size: 10.5pt;
+    line-height: 1.38;
+    margin-top: 3pt;
+  }
+}

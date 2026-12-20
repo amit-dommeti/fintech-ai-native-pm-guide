@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#faf8f2" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; script-src 'self'"
+    />
+    <title>Fintech AI Native PM Guide</title>
+    <meta
+      name="description"
+      content="A hands-on field guide to building fintech products with AI. Learn the payment flow, simulate model failures and make a launch decision."
+    />
+    <meta property="og:title" content="Fintech AI Native PM Guide" />
+    <meta
+      property="og:description"
+      content="Practice the decisions behind financial software. 36 lessons, six interactive labs and 12 case simulations."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://amit-dommeti.github.io/fintech-ai-native-pm-guide/assets/cover.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./assets/mark.svg" />
+    <link
+      rel="preload"
+      href="./assets/dm-sans.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./views/experiments.css" />
+    <link rel="stylesheet" href="./views/cases.css" />
+    <link rel="stylesheet" href="./views/brief.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip navigation</a>
+    <header class="mast">
+      <div class="wrap">
+        <a
+          href="#home"
+          class="brand"
+          aria-label="Fintech AI Native PM Guide home"
+          ><img src="./assets/mark.svg" width="39" height="35" alt="" />Field
+          Guide</a
+        >
+        <nav aria-label="Main">
+          <a href="#lessons">Lessons</a><a href="#labs">Labs</a
+          ><a href="#cases">Cases</a><a href="#review">Review</a
+          ><a href="#brief">Brief builder</a>
+        </nav>
+        <div class="utilities">
+          <button id="search" aria-label="Search lessons and glossary">
+            <svg viewBox="0 0 24 24">
+              <circle cx="10" cy="10" r="6.5" />
+              <path d="m15 15 6 6" /></svg
+            ><span>Search</span><kbd>/</kbd>
+          </button>
+          <a
+            href="#progress"
+            id="progress"
+            aria-label="Progress and saved lessons"
+            ><span class="ring"></span
+            ><span id="progress-label">Progress</span></a
+          >
+        </div>
+      </div>
+    </header>
+    <div class="wrap" id="notice" role="status"></div>
+    <main id="main" class="wrap" tabindex="-1">
+      <h1>Fintech AI Native PM Guide</h1>
+      <noscript
+        >Enable JavaScript for local simulations and the interactive guide.
+        <a href="https://github.com/amit-dommeti/fintech-ai-native-pm-guide"
+          >Read the project guide on GitHub.</a
+        ></noscript
+      >
+    </main>
+    <footer class="wrap">
+      <span
+        >Fintech AI Native PM Guide ·
+        <a href="https://github.com/amit-dommeti">Amit Dommeti</a></span
+      >
+      <div>
+        <a href="#reference">Glossary &amp; sources</a
+        ><a href="https://github.com/amit-dommeti/fintech-ai-native-pm-guide"
+          >Source code ↗</a
+        ><a href="https://amit-dommeti.github.io/amit-dommeti/#guide"
+          >Portfolio ↗</a
+        >
+      </div>
+    </footer>
+    <dialog id="finder" aria-label="Search the guide">
+      <div class="row">
+        <label for="query">Search lessons, terms &amp; labs</label
+        ><button class="close" aria-label="Close search">×</button>
+      </div>
+      <input
+        type="search"
+        id="query"
+        autocomplete="off"
+        placeholder="Try “retrieval” or “payout”"
+      />
+      <div id="results"></div>
+    </dialog>
+    <dialog id="reset-dialog" aria-label="Reset local progress">
+      <h2>Clear this device’s progress?</h2>
+      <p>
+        This removes your guide progress, saved lessons and review schedule from
+        this browser. Export a backup first if you want to keep them.
+      </p>
+      <div class="row">
+        <button class="minor close">Cancel</button
+        ><button id="confirm" class="action">Clear progress</button>
+      </div>
+    </dialog>
+  </body>
+</html>
