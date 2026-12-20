@@ -2,6 +2,17 @@ import { evaluate, messages, clears } from "../core/eval.mjs";
 import { tests, checks, base, inspect } from "../core/policy.mjs";
 import { download } from "../core/desk.mjs";
 
+// The changed label affects the decision, but it cannot change the queue size.
+export function stressVerdict(cutoff) {
+  const base = evaluate(cutoff);
+  if (base.auto === 0)
+    return "Hold. Reviewing every message catches the new error but takes 200 minutes. No cutoff meets both targets.";
+  return (
+    "Hold. Misroutes rise from " + base.wrong + " to " + (base.wrong + 1) +
+    ". Review time stays at " + base.minutes + " minutes. No cutoff meets both targets."
+  );
+}
+
 export function routing(
   el,
   { small = false, threshold = 80, complete = () => {} } = {},
@@ -24,6 +35,7 @@ export function routing(
   </div>
   <div class="slide"><label for="cutoff">Score cutoff</label><input id="cutoff" type="range" min="70" max="100" step="1" value="${cutoff}"><output for="cutoff"></output></div>
   <div class="verdict" role="status"></div>
+  ${small ? "" : '<button class="minor" id="compare" type="button" hidden></button>'}
   ${small ? '<a class="textlink" id="go-lab">Inspect the decisions <span>↗</span></a>' : '<div class="row presets"><button data-level="80">Reset to 80</button><button data-level="92">Try 92</button><button data-level="99">Try 99</button></div>'}
  </div>${
    small
@@ -33,7 +45,7 @@ export function routing(
    <p>The score is a ranking signal. Messages scoring at or above the cutoff route automatically. A person handles the rest in two minutes each.</p>
    <div class="rundown"></div>
    <div class="misses"></div>
-   <details><summary>How the sample works</summary><p>These 100 hand-labeled examples are synthetic. Two have each score from 70 to 98 and 42 have score 99. Six predictions are wrong. Each square represents one example. Review time excludes queueing. A reviewed message leaves the automatic group, so it no longer counts toward that group’s accuracy.</p></details>
+   <details><summary>How the sample works</summary><p>These 100 hand-labeled examples are synthetic. Two have each score from 70 to 98 and 42 have score 99. Six predictions are wrong in the original sample and seven in the stress test. Each square represents one example. Review time excludes queueing. A reviewed message leaves the automatic group, so it no longer counts toward that group’s accuracy.</p></details>
    <h3>What would you ship?</h3>
    <p>Even a perfect run here leaves uncertainty. Compare against fresh labeled messages before expanding access. A new high-scoring mistake can change the decision.</p>
    <label class="tick"><input type="checkbox" id="shift"> Reclassify one score-99 prediction as a serious miss</label>
@@ -73,11 +85,12 @@ export function routing(
     });
     $("output").textContent = cutoff;
     $("#cutoff").style.setProperty("--fill", ((cutoff - 70) / 30) * 100 + "%");
-    const verdict = ok
-      ? "Both targets met on this sample."
-      : r.wrong
-        ? `${r.wrong} misroute${r.wrong === 1 ? "" : "s"}. ${stress ? "Inspect the new miss." : "Raise the cutoff."}`
-        : `${r.minutes - 90} minutes over budget. Lower the cutoff.`;
+    let verdict;
+    if (stress) verdict = stressVerdict(cutoff);
+    else if (ok) verdict = "Both targets met on this sample.";
+    else if (r.wrong)
+      verdict = `${r.wrong} misroute${r.wrong === 1 ? "" : "s"}. Raise the cutoff.`;
+    else verdict = `${r.minutes - 90} minutes over budget. Lower the cutoff.`;
     $(".verdict").classList.toggle("pass", ok);
     $(".verdict").textContent = verdict;
     if (ok && touched) complete("eval");
@@ -85,6 +98,10 @@ export function routing(
       $("#go-lab").href = "#lab/eval/" + cutoff;
       return;
     }
+    $("#compare").hidden = !stress && !ok;
+    $("#compare").textContent = stress
+      ? "Restore the original sample"
+      : "Test a score-99 mistake →";
     const acc = r.auto ? r.accuracy.toFixed(1) + "%" : "—";
     $(".rundown").innerHTML =
       `<b>${r.auto} automated</b><b>${acc} accuracy</b><b>${r.minutes} / 90 min</b>`;
@@ -116,9 +133,11 @@ export function routing(
         r.minutes +
         " minutes.",
       verdict,
-      ok
-        ? "Next step: shadow the policy on fresh labels before routing real tickets."
-        : "Hold the change. Investigate errors and staffing before retesting.",
+      stress
+        ? "Test a separate escalation rule for unauthorized activity on a fresh sample. Measure missed reports and total review time."
+        : ok
+          ? "Shadow the policy on fresh labels before routing real tickets."
+          : "Hold the change. Investigate errors and staffing before retesting.",
       "The sample cannot establish production safety.",
     ].join("\n\n");
   }
@@ -135,6 +154,11 @@ export function routing(
         refresh(true);
       };
     $("#shift").onchange = () => refresh(true);
+    $("#compare").onclick = () => {
+      $("#shift").checked = !$("#shift").checked;
+      refresh(true);
+      if ($("#compare").hidden) $("#cutoff").focus();
+    };
     $("#run-export").onclick = () => download("routing-decision.md", memo);
   }
   refresh(!small);

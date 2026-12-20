@@ -236,7 +236,9 @@ function labPage(lab, value) {
  <div class="row bottom"><a class="textlink" href="#lesson/${read}">Read the lesson →</a><a class="textlink" href="#brief">Build a brief →</a><a class="textlink" href="#lab/${labs[(index + 1) % labs.length][0]}">Next lab →</a></div>`;
   const show = () =>
     ($("#solved").textContent = state.labs.includes(id)
-      ? "✓ Challenge solved"
+      ? id === "eval"
+        ? "✓ Original sample solved"
+        : "✓ Completed once"
       : "Practice mode");
   show();
   const finish = (id) => {
