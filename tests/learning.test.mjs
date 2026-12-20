@@ -16,6 +16,7 @@ import {
   tests as examples,
 } from "../app/core/policy.mjs";
 import { messages, evaluate, clears } from "../app/core/eval.mjs";
+import { stressVerdict } from "../app/views/labs.mjs";
 
 const valid = {
   lessons: ["flow-1", "model-1", "flow-2"],
@@ -269,6 +270,18 @@ test("One high-score miss makes the fixed budget infeasible without changing the
   assert.equal(evaluate(99, stressed).wrong, 1);
   assert.equal(evaluate(99).wrong, 0);
   assert.equal(clears(evaluate(92)), true);
+});
+
+test("The stress test explains the hold at every cutoff, including full manual review", () => {
+  for (let t = 70; t <= 100; t++) {
+    const { wrong, minutes } = evaluate(t);
+    const verdict = stressVerdict(t);
+    assert.match(verdict, /^Hold\./);
+    assert.ok(verdict.includes(minutes + " minutes"));
+    assert.match(verdict, /No cutoff meets both targets/);
+    if (t < 100) assert.ok(verdict.includes("from " + wrong + " to " + (wrong + 1)));
+    else assert.doesNotMatch(verdict, /Misroutes rise/);
+  }
 });
 
 test("An absent order cannot pass approval or break inspection", () => {

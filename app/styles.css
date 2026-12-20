@@ -618,6 +618,10 @@ footer div {
   height: 17px;
   border-radius: 50%;
 }
+#compare {
+  margin-top: 12px;
+  color: var(--forest);
+}
 .verdict {
   color: #9f351b;
   font-weight: 600;
