@@ -58,7 +58,7 @@ npm run build
 npm start
 ```
 
-Open [the local guide](http://127.0.0.1:8080/). The development server serves `app/` directly. The build copies the public app into `dist/` for static hosting.
+Open [the local guide](http://127.0.0.1:8080/). The development server serves `app/` directly. For static hosting, publish the contents of `dist/` after building. The build adds a release identifier to module and stylesheet URLs so returning readers get consistent versions of the labs and their calculations.
 
 - [Content](app/content/) holds the lessons, case prompts and reading list.
 - [Core](app/core/) contains the scoring rules, order checks, simulations and review schedule.

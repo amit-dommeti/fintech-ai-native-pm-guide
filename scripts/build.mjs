@@ -1,6 +1,7 @@
 // Only ship named static entry points and public resource types.
-import { cpSync, readdirSync, rmSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { cpSync, readdirSync, readFileSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = join(root, "dist");
@@ -35,7 +36,28 @@ function walk(folder = "") {
   }
 }
 walk();
+// Give the entry point and its whole import graph the same release identifier.
+// This keeps a returning reader from loading a new view with old scoring rules.
+const hash = createHash("sha256");
+for (const name of files.sort()) {
+  hash.update(name.replaceAll("\\", "/")).update("\0");
+  hash.update(readFileSync(join(root, "app", name)));
+}
+const version = hash.digest("hex").slice(0, 12);
 rmSync(output, { recursive: true, force: true });
 mkdirSync(output);
 for (const name of files) cpSync(join(root, "app", name), join(output, name));
-console.log(files.length + " static files built.");
+for (const name of files.filter((n) => /\.(html|mjs)$/.test(n))) {
+  const path = join(output, name);
+  const source = readFileSync(path, "utf8");
+  const links = name.endsWith(".html")
+    ? /((?:href|src)=")(\.\/[\w./-]+\.(?:css|mjs))"/g
+    : /(\bfrom ")(\.{1,2}\/[\w./-]+\.mjs)"/g;
+  const content = source.replace(links, (_, prefix, url) => {
+    if (!files.includes(join(dirname(name), url)))
+      throw Error("Missing asset " + url + " in " + name);
+    return prefix + url + "?v=" + version + '"';
+  });
+  if (content !== source) writeFileSync(path, content);
+}
+console.log(files.length + " static files built, release " + version);
