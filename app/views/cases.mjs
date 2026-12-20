@@ -1,4 +1,5 @@
 import { cases } from "../content/cases.mjs";
+import { caseIntros } from "../content/case-intros.mjs";
 
 const number = (n) => String(n).padStart(2, "0");
 const labels = ["A", "B", "C"];
@@ -103,18 +104,22 @@ function chooser(root, done) {
   const count = cases.filter((c) => done.includes(c.id)).length;
   const grid = el("ol", "grid");
   cases.forEach((item, i) => {
+    const intro = caseIntros[item.id];
     const anchor = link("#case/" + item.id, "", "card");
     anchor.append(
       el(
+        "h2",
+        "",
+        el("span", "topic", el("span", "index", number(i + 1)), intro.topic),
+        item.title,
+      ),
+      text(intro.question),
+      el(
         "div",
-        "meta",
-        el("span", "index", number(i + 1)),
-        item.theme,
+        "start",
+        done.includes(item.id) ? "Replay case" : "Open case",
         done.includes(item.id) ? el("span", "finished", "Reviewed") : null,
       ),
-      el("h2", "", item.title),
-      text(item.summary),
-      el("span", "start", done.includes(item.id) ? "Replay case" : "Open case"),
     );
     grid.append(el("li", "", anchor));
   });
@@ -123,9 +128,9 @@ function chooser(root, done) {
       "header",
       "head",
       text("Practice studio", "kicker"),
-      el("h1", "", "Make the call"),
+      el("h1", "", "Choose a case"),
       text(
-        "Choose a case. Make three decisions as new evidence arrives, then compare your reasoning with a worked resolution.",
+        "Make three choices, see what happens after each one, then compare your approach with an example.",
         "lead",
       ),
       el(
@@ -212,6 +217,7 @@ export function renderCases(
     );
     return;
   }
+  const intro = caseIntros[item.id];
   const position = cases.indexOf(item);
   const next = cases[(position + 1) % cases.length];
   const choices = [];
@@ -223,18 +229,14 @@ export function renderCases(
   const heading = el(
     "header",
     "head",
-    link("#cases", "All cases"),
-    text(
-      "Case " +
-        number(position + 1) +
-        " / " +
-        number(cases.length) +
-        "   ·   " +
-        item.theme,
-      "kicker",
+    el(
+      "div",
+      "meta",
+      link("#cases", "All cases"),
+      el("span", "counter", "Case " + number(position + 1) + " of " + number(cases.length)),
     ),
-    el("h1", "", item.title),
-    text(item.summary, "lead"),
+    el("h1", "", el("span", "topic", intro.topic), item.title),
+    text(intro.intro, "lead"),
   );
   const brief = el(
     "aside",
@@ -246,7 +248,9 @@ export function renderCases(
   for (const [key, value] of item.metrics)
     metrics.append(el("div", "", el("dt", "", key), el("dd", "", value)));
   brief.append(metrics);
-  if (item.exhibit) brief.append(exhibitView(item.exhibit));
+  if (item.exhibit) {
+    brief.append(text(intro.exhibitHint, "hint"), exhibitView(item.exhibit));
+  }
   brief.append(
     text(
       "Fictional scenario. All figures and outcomes are illustrative.",

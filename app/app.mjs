@@ -1,3 +1,12 @@
+import { firstDecision, startPage } from "./views/basics.mjs";
+import {
+  firstSteps,
+  everydayTerms,
+  chapterWhy,
+  matchesTerm,
+} from "./content/basics.mjs";
+import { labIntros } from "./content/lab-intros.mjs";
+import { caseIntros } from "./content/case-intros.mjs";
 import { walk } from "./views/walk.mjs";
 import {
   lessons,
@@ -14,6 +23,7 @@ import {
   dueCards,
   schedule,
   findLessons,
+  forTrack,
   plan,
   download,
   escapeText as esc,
@@ -32,7 +42,7 @@ const valid = {
   labs: labs.map((l) => l[0]),
   cases: cases.map((c) => c.id),
   cards: cards.map((c) => c.id),
-  paths: chapters.map((c) => c[0]),
+  paths: ["core", ...chapters.map((c) => c[0])],
 };
 const tally = (kind, ids) =>
   ids.filter((id) => state[kind].includes(id)).length;
@@ -86,8 +96,10 @@ const words = (text) =>
         : `<p>${esc(s)}</p>`,
     )
     .join("");
-const lessonLink = (l) =>
-  `<a class="reading" href="#lesson/${l.id}"><span class="index">${state.lessons.includes(l.id) ? "✓" : num(lessons.indexOf(l) + 1)}</span><div><strong>${l.title}</strong><p>${l.summary}</p></div><span class="right">${state.marks.includes(l.id) ? "★ " : ""}→</span></a>`;
+const essentials = forTrack(lessons, "core");
+const badge = (l) => (l.level === "core" ? "PM essential" : "Deep dive");
+const lessonLink = (l, mode) =>
+  `<a class="reading" href="#lesson/${l.id}${mode === "core" ? "/core" : ""}"><span class="index">${state.lessons.includes(l.id) ? "✓" : num(lessons.indexOf(l) + 1)}</span><div><span class="topic">${esc(l.topic)} <span>· ${badge(l)}</span></span><strong>${esc(l.title)}</strong><p>${esc(l.intro)}</p></div><span class="right">${state.marks.includes(l.id) ? "★ " : ""}→</span></a>`;
 const sources = (ref) =>
   references[ref]
     .map(
@@ -97,38 +109,41 @@ const sources = (ref) =>
     .join("");
 function home() {
   const last = lessons.find((l) => l.id === state.last);
-  const next =
-    (last && !state.lessons.includes(last.id)
-      ? last
-      : lessons.find((l) => !state.lessons.includes(l.id))) || lessons[0];
+  const resume = last && !state.lessons.includes(last.id) ? last : null;
   main.innerHTML = `<section class="cover">
  <div class="lead"><div class="kicker"><span class="rule"></span> A field guide by Amit Dommeti</div>
   <h1>Fintech <em>AI Native</em><br>PM Guide</h1>
-  <p>Build AI products that handle money. Trace a payment, test an agent’s permissions and decide when a model needs a second pair of eyes.</p>
-  <div class="buttons"><a class="action" href="#lesson/${next.id}">${last ? "Continue learning" : "Start learning"} <span>→</span></a><a class="minor" href="#cases">Try a case</a></div>
+  <p>What does a product manager do when AI is part of the product? Learn where it can help, what it can get wrong and when a person should step in.</p>
+  <div class="buttons"><a class="action" href="#start">Start with the basics <span>→</span></a><a class="minor" href="#lessons/core">PM essentials</a></div>
   <div class="figures"><a href="#lessons"><b>${lessons.length}</b> lessons</a><a href="#labs"><b>${labs.length}</b> live labs</a><a href="#cases"><b>${cases.length}</b> cases</a></div>
+  ${resume ? `<a class="textlink resume" href="#lesson/${resume.id}${state.lessonMode ? "/" + state.lessonMode : ""}">Resume · ${esc(resume.topic)} →</a>` : ""}
  </div><div class="preview"></div>
  </section>
  <section class="collection"><div class="row"><h2>Explore the chapters</h2><a class="textlink" href="#lessons">All lessons →</a></div>
  <div class="tiles">${chapters.map(([id, name, why], i) => `<a href="#lessons/${id}" class="tile tone${i}"><div class="banner"><span>CH. ${num(i + 1)}</span>${plate(i)}<span>↗</span></div><div class="description"><h3>${name}</h3><p>${why}</p></div></a>`).join("")}</div>
- </section><section class="afterword"><div><span class="kicker">From practice to a product brief</span><h2>Write down the launch decision.</h2><p>Choose a worked example. Replace the assumptions, name a rollback condition and export a brief for your team.</p></div><a class="action" href="#brief">Build a brief →</a></section>
+ </section><section class="afterword"><div><span class="kicker">From practice to a product brief</span><h2>Write down the launch decision.</h2><p>Choose a worked example. Explain your choice, name a reason to stop and export a short plan for your team.</p></div><a class="action" href="#brief">Build a brief →</a></section>
  <p class="ethics">All examples are fictional. Simulations use fixed rules and sample data. No live financial actions, model requests or accounts.</p>`;
-  routing($(".preview"), { small: true });
+  firstDecision($(".preview"));
 }
 
 function library(filter) {
   const selected = valid.paths.includes(filter) ? filter : "all";
-  const shown = lessons.filter(
-    (l) => selected === "all" || track(l) === selected,
-  );
+  const shown = forTrack(lessons, selected);
   main.innerHTML =
     block(
       "The curriculum",
-      "Lessons",
-      "Go in order or jump to a question. Each lesson includes a worked example, a decision and a practice exercise.",
+      selected === "core" ? "PM essentials" : "Lessons",
+      selected === "core"
+        ? "Start with these " +
+            essentials.length +
+            " lessons on everyday product decisions. The optional deep dives stay in the full collection."
+        : "Each lesson opens with the big idea and why it matters. Choose PM essentials for the shorter path, or include deep dives for technical detail.",
     ) +
     `
- <div class="columns"><aside class="rail"><a class="${selected === "all" ? "active" : ""}" href="#lessons">All lessons <span>36</span></a>${chapters
+ <div class="columns lesson-library"><aside class="rail"><button class="chapter-toggle" aria-expanded="false" aria-controls="chapter-list">${selected === "all" ? "All lessons" : selected === "core" ? "PM essentials" : chapters.find(([key]) => key === selected)[1]} <span>Browse chapters ＋</span></button><div id="chapter-list"><a href="#start">New to AI? Start here ↗</a><a class="${selected === "core" ? "active" : ""}" href="#lessons/core">PM essentials <span>${tally(
+   "lessons",
+   essentials.map((l) => l.id),
+ )}/${essentials.length}</span></a><a class="${selected === "all" ? "active" : ""}" href="#lessons">All lessons <span>36</span></a>${chapters
    .map(
      ([id, n], i) =>
        `<a href="#lessons/${id}" class="${selected === id ? "active" : ""}">${num(i + 1)} · ${n}<span>${tally(
@@ -136,8 +151,16 @@ function library(filter) {
          valid.lessons.filter((k) => k.startsWith(id)),
        )}/6</span></a>`,
    )
-   .join("")}<a href="#progress">Saved &amp; study plan ↗</a></aside>
+   .join("")}<a href="#progress">Saved &amp; study plan ↗</a></div></aside>
  <section><label for="filter" class="sr">Filter these lessons</label><input type="search" id="filter" placeholder="Filter by topic, concept or term"><div id="listed"></div></section></div>`;
+  const toggle = $(".chapter-toggle");
+  toggle.onclick = () => {
+    const open = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", String(!open));
+    toggle.querySelector("span").textContent = open
+      ? "Browse chapters ＋"
+      : "Close −";
+  };
   function list() {
     const hits = findLessons(shown, $("#filter").value);
     $("#listed").innerHTML =
@@ -145,8 +168,8 @@ function library(filter) {
         .map(([id, n]) => {
           const matches = hits.filter((l) => track(l) === id);
           return matches.length
-            ? `<h2 class="section-title">${n}</h2>` +
-                matches.map(lessonLink).join("")
+            ? `<h2 class="section-title">${n}</h2><p class="chapter-why">${esc(chapterWhy[id])}</p>` +
+                matches.map((l) => lessonLink(l, selected)).join("")
             : "";
         })
         .join("") ||
@@ -155,15 +178,28 @@ function library(filter) {
   $("#filter").oninput = list;
   list();
 }
-function lesson(l) {
+function lesson(l, mode) {
+  const isCore = mode === "core" && l.level === "core";
+  const isStarter =
+    mode === "start" && firstSteps.some((s) => s.lesson === l.id);
+  const order = isCore ? essentials : lessons;
+  const after = order[order.indexOf(l) + 1];
+  const back = isStarter
+    ? "#start/" + l.id
+    : isCore
+      ? "#lessons/core"
+      : "#lessons/" + track(l);
   const i = lessons.indexOf(l);
   const [unit, group] = chapter(l);
   state.last = l.id;
+  state.lessonMode = isCore ? "core" : isStarter ? "start" : "";
   save();
   const lab = labs.find((v) => v[0] === l.lab);
-  const related = lessons.filter((k) => track(k) === unit);
-  main.innerHTML = `<div class="crumbs row"><a href="#lessons/${unit}">← ${group}</a><button id="bookmark"></button></div>
- <div class="columns read"><article class="lesson-copy"><div class="kicker">Lesson ${num(i + 1)} / 36</div><h1>${l.title}</h1><p class="deck">${l.summary}</p>
+  const related = order.filter((k) => track(k) === unit);
+  main.innerHTML = `<div class="crumbs row"><a href="${back}">← ${isStarter ? "Start here" : isCore ? "PM essentials" : group}</a><button id="bookmark"></button></div>
+ <div class="columns read"><article class="lesson-copy"><div class="kicker">${isCore ? "PM essentials · " + num(order.indexOf(l) + 1) + " / " + order.length : "Lesson " + num(i + 1) + " / 36 · " + badge(l)}</div><h1>${esc(l.topic)}</h1><p class="deck">${esc(l.intro)}</p>
+ <div class="impact"><b>Why it matters</b><p>${esc(l.why)}</p></div>
+ <div class="in-practice"><span class="kicker">In practice</span><h2>${esc(l.title)}</h2></div>
  <div class="walk"></div><div class="terms">${l.terms.map(([n, d]) => `<details><summary>${esc(n)}</summary><p>${esc(d)}</p></details>`).join("")}</div>
  ${l.sections.map((s, j) => `<section><h2><small>${num(j + 1)}</small>${esc(s.heading)}</h2>${words(s.body)}</section>`).join("")}
  <section class="worked"><span class="kicker">Worked example</span><h2>${esc(l.example.title)}</h2>${words(l.example.body)}</section>
@@ -172,9 +208,9 @@ function lesson(l) {
  <div id="why" role="status"></div></section>
  <section class="task"><span class="kicker">Try it yourself</span>${words(l.exercise)}<details><summary>Compare with a worked solution</summary>${words(l.solution)}</details></section>
  <section><h3>Further reading</h3>${sources(unit)}</section>
- <div class="buttons"><a class="minor" href="#lab/${l.lab}">Related lab →</a><a class="action" href="${i === lessons.length - 1 ? "#review" : "#lesson/" + lessons[i + 1].id}">${i === lessons.length - 1 ? "Review cards" : "Next lesson"} →</a></div>
+ <div class="buttons"><a class="minor" href="#lab/${l.lab}">Related lab →</a><a class="action" href="${isStarter ? back : after ? "#lesson/" + after.id + (isCore ? "/core" : "") : "#review"}">${isStarter ? "Back to the walkthrough" : after ? (isCore ? "Next essential" : "Next lesson") : "Review cards"} →</a></div>
  </article>
- <aside class="rail curriculum"><div class="kicker">${group}</div>${related.map((k) => `<a class="${k === l ? "active" : ""}" href="#lesson/${k.id}">${k.title}<span>${state.lessons.includes(k.id) ? "✓" : ""}</span></a>`).join("")}
+ <aside class="rail curriculum"><div class="kicker">${group}</div>${related.map((k) => `<a class="${k === l ? "active" : ""}" href="#lesson/${k.id}${isCore && k.level === "core" ? "/core" : ""}">${esc(k.topic)}<span>${state.lessons.includes(k.id) ? "✓" : ""}</span></a>`).join("")}
  <div class="read-status" role="status"></div>
  <a href="#lab/${lab[0]}" class="link-lab">Lab · ${lab[1]} ↗</a>
  <a href="#review">Review cards →</a></aside></div>`;
@@ -222,16 +258,24 @@ function allLabs() {
     block(
       "Interactive experiments",
       "Labs",
-      "Change one assumption at a time. Solve a challenge to mark it complete. Every result comes from a simulation you can inspect.",
+      "Each lab is a practice version of a real decision. Read the short introduction, try the suggested first move and see what changes. All numbers are simulated.",
     ) +
-    `<div class="lab-list">${labs.map(([id, n, why], i) => `<a href="#lab/${id}" class="lab-item tone${i}"><span class="index">${state.labs.includes(id) ? "✓" : num(i + 1)}</span><div><h2>${n}</h2><p>${why}</p></div><span class="right">↗</span></a>`).join("")}</div>`;
+    `<div class="lab-list">${labs.map(([id, n, why], i) => `<a href="#lab/${id}" class="lab-item tone${i}"><span class="index">${state.labs.includes(id) ? "✓" : num(i + 1)}</span><div><span class="topic">${esc(labIntros[id].topic)}</span><h2>${n}</h2><p>${esc(labIntros[id].intro)}</p></div><span class="right">↗</span></a>`).join("")}</div>`;
 }
 function labPage(lab, value) {
   const [id, n, , read] = lab;
   const index = labs.indexOf(lab);
+  const info = labIntros[id];
   main.innerHTML =
     `<div class="crumbs row"><a href="#labs">← All labs</a><span id="solved" role="status"></span></div>` +
-    block("Lab " + num(index + 1) + " / 06", n) +
+    `<div class="lab-start"><div class="kicker">Lab ${num(index + 1)} / 06 · ${esc(info.topic)}</div><h1>${esc(n)}</h1>
+    <div class="lab-lead">${[
+      ["The idea", info.intro],
+      ["Why it matters", info.why],
+      ["Try this first", info.start],
+    ]
+      .map(([a, b]) => `<div><b>${a}</b><p>${esc(b)}</p></div>`)
+      .join("")}</div></div>` +
     `<div id="lab" class="${id === "eval" ? "two-col routing-grid" : ""}"></div>
  <div class="row bottom"><a class="textlink" href="#lesson/${read}">Read the lesson →</a><a class="textlink" href="#brief">Build a brief →</a><a class="textlink" href="#lab/${labs[(index + 1) % labs.length][0]}">Next lab →</a></div>`;
   const show = () =>
@@ -336,7 +380,7 @@ function progressPage() {
  }
  <a href="#review" class="textlink">Practice review cards →</a>
  <h2 class="section-title">Backup</h2><div class="buttons"><button id="backup" class="minor">Export progress</button><label class="minor" for="restore">Load backup<input class="sr" type="file" id="restore" accept=".json"></label></div><div id="restore-out" role="status"></div><button class="textlink" id="erase">Reset progress</button></div>
- <section class="sheet"><h2>Build a reading plan</h2><label class="field">Track<select id="track"><option value="all">All chapters</option>${chapters.map(([id, n]) => `<option value="${id}">${n}</option>`).join("")}</select></label>
+ <section class="sheet"><h2>Build a reading plan</h2><label class="field">Track<select id="track"><option value="all">All chapters</option><option value="core">PM essentials</option>${chapters.map(([id, n]) => `<option value="${id}">${n}</option>`).join("")}</select></label>
  <label class="field">Lessons per week<select id="pace">${[1, 2, 3, 6].map((k) => `<option ${k === 3 ? "selected" : ""}>${k}</option>`).join("")}</select></label>
  <div id="weeks"></div></section></div>`;
   $("#backup").onclick = () =>
@@ -375,13 +419,15 @@ function progressPage() {
   };
   $("#erase").onclick = () => $("#reset-dialog").showModal();
   $("#track").value = state.path;
+  $("#pace").value = String(state.pace);
   const update = () => {
     state.path = $("#track").value;
+    state.pace = Number($("#pace").value);
     save();
     $("#weeks").innerHTML = plan(lessons, state.path, Number($("#pace").value))
       .map(
         (set, i) =>
-          `<details><summary>Week ${i + 1} · ${set.filter((l) => state.lessons.includes(l.id)).length} of ${set.length} done</summary>${set.map(lessonLink).join("")}</details>`,
+          `<details><summary>Week ${i + 1} · ${set.filter((l) => state.lessons.includes(l.id)).length} of ${set.length} done</summary>${set.map((l) => lessonLink(l, state.path)).join("")}</details>`,
       )
       .join("");
   };
@@ -391,9 +437,15 @@ function progressPage() {
 }
 
 function reference() {
-  const terms = lessons
-    .flatMap((l) => l.terms.map(([n, d]) => ({ n, d, l })))
-    .sort((a, b) => a.n.localeCompare(b.n));
+  const terms = [
+    ...everydayTerms.map(([n, d, id, aliases]) => ({
+      n,
+      d,
+      aliases,
+      l: lessons.find((l) => l.id === id),
+    })),
+    ...lessons.flatMap((l) => l.terms.map(([n, d]) => ({ n, d, l }))),
+  ].sort((a, b) => a.n.localeCompare(b.n));
   main.innerHTML =
     block(
       "Desk reference",
@@ -406,13 +458,11 @@ function reference() {
     ($("#dictionary").innerHTML =
       terms
         .filter((t) =>
-          (t.n + " " + t.d)
-            .toLowerCase()
-            .includes($("#findterm").value.toLowerCase().trim()),
+          matchesTerm([t.n, t.d, t.l.id, t.aliases], $("#findterm").value),
         )
         .map(
           (t) =>
-            `<details><summary>${esc(t.n)}</summary><p>${esc(t.d)}</p><a class="textlink" href="#lesson/${t.l.id}">${t.l.title} →</a></details>`,
+            `<details><summary>${esc(t.n)}</summary><p>${esc(t.d)}</p><a class="textlink" href="#lesson/${t.l.id}">${esc(t.l.topic)} →</a></details>`,
         )
         .join("") || "<p>No matching term.</p>");
   $("#findterm").oninput = update;
@@ -423,22 +473,70 @@ const finder = $("#finder");
 const query = $("#query");
 function lookup() {
   const value = query.value.toLowerCase().trim();
-  const matches = [
-    ...labs
-      .filter((l) => (l[1] + " " + l[2]).toLowerCase().includes(value))
-      .map((l) => ["lab", l[0], l[1]]),
-    ...findLessons(lessons, value).map((l) => ["lesson", l.id, l.title]),
-    ...cases
-      .filter((c) => (c.title + " " + c.summary).toLowerCase().includes(value))
-      .map((c) => ["case", c.id, c.title]),
+  const entries = [
+    ...everydayTerms,
+    ...lessons.flatMap((l) =>
+      l.terms.map(([name, definition]) => [name, definition, l.id]),
+    ),
   ];
-  $("#results").innerHTML =
-    matches
-      .map(
-        ([type, id, n]) =>
-          `<a href="#${type}/${id}"><small>${type}</small>${esc(n)}</a>`,
+  const definitions = value
+    ? entries
+        .filter(
+          (t) =>
+            matchesTerm(t, value) &&
+            ((t[0] + " " + (t[3] || "")).toLowerCase().includes(value) ||
+              t[0].toLowerCase() === value),
+        )
+        .sort(
+          (a, b) =>
+            Number(b[0].toLowerCase() === value) -
+            Number(a[0].toLowerCase() === value),
+        )
+        .slice(0, 2)
+    : [];
+  const matches = [
+    ...(!value ||
+    "ai native product manager pm basics start here".includes(value)
+      ? [["start", "", "What does an AI-native PM do?"]]
+      : []),
+    ...labs
+      .filter((l) =>
+        [l[1], l[2], ...Object.values(labIntros[l[0]])]
+          .join(" ")
+          .toLowerCase()
+          .includes(value),
       )
-      .join("") || "<p>Nothing matched. Try a shorter search.</p>";
+      .map((l) => ["lab", l[0], labIntros[l[0]].topic + " · " + l[1]]),
+    ...findLessons(lessons, value).map((l) => [
+      "lesson",
+      l.id,
+      l.topic + " · " + l.title,
+    ]),
+    ...cases
+      .filter((c) =>
+        [c.title, c.summary, caseIntros[c.id].topic, caseIntros[c.id].intro]
+          .join(" ")
+          .toLowerCase()
+          .includes(value),
+      )
+      .map((c) => ["case", c.id, caseIntros[c.id].topic + " · " + c.title]),
+  ];
+  const quick = definitions
+    .map(
+      ([name, d, id]) =>
+        `<a class="definition" href="#lesson/${id}"><span><b>${esc(name)}</b> · In plain English<br>${esc(d)}</span><span>→</span></a>`,
+    )
+    .join("");
+  $("#results").innerHTML =
+    quick +
+      matches
+        .map(
+          ([type, id, n]) =>
+            `<a href="#${type}${id ? "/" + id : ""}"><small>${type}</small>${esc(n)}</a>`,
+        )
+        .join("") ||
+    "<p>Nothing matched. Try one term, such as “score” or “routing”.</p>";
+  $("#results").scrollTop = 0;
 }
 function openSearch() {
   query.value = "";
@@ -496,7 +594,11 @@ function render() {
     else a.removeAttribute("aria-current");
   }
   if (view === "lesson" && valid.lessons.includes(id))
-    lesson(lessons.find((l) => l.id === id));
+    lesson(
+      lessons.find((l) => l.id === id),
+      v,
+    );
+  else if (view === "start") startPage(main, id);
   else if (view === "lessons") library(id);
   else if (view === "labs") allLabs();
   else if (view === "lab" && valid.labs.includes(id))

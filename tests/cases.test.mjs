@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cases } from "../app/content/cases.mjs";
+import { caseIntros } from "../app/content/case-intros.mjs";
 import { casePath, reviewMarkdown, renderCases } from "../app/views/cases.mjs";
 
 test("the studio contains unique cases with complete branch handoffs", () => {
@@ -157,4 +158,45 @@ test("navigation lets a reader revise a choice, finish once, then replay", (t) =
   assert.ok(root.textContent.includes(item.stages[0].question));
   assert.ok(!root.textContent.includes(item.solution[2]));
   assert.deepEqual(completed, [item.id]);
+});
+
+
+test("every case introduces a distinct topic before the scenario and its figures", (t) => {
+  const previous = globalThis.document;
+  globalThis.document = { createElement: (tag) => new Node(tag) };
+  t.after(() => {
+    if (previous) globalThis.document = previous;
+    else delete globalThis.document;
+  });
+  assert.deepEqual(Object.keys(caseIntros).sort(), cases.map((item) => item.id).sort());
+  assert.equal(new Set(Object.values(caseIntros).map((entry) => entry.topic)).size, cases.length);
+
+  const root = new Node("main");
+  renderCases(root);
+  assert.ok(root.textContent.includes("Make three choices"));
+  const cards = Array.from(root.walk()).filter((node) => node.tag === "a");
+  assert.equal(cards.length, cases.length);
+  for (const item of cases) {
+    const { topic, question, intro, exhibitHint } = caseIntros[item.id];
+    assert.ok(topic.length <= 36);
+    assert.ok(question.endsWith("?"));
+    assert.ok(intro.split(/\s+/).length <= 36);
+    assert.doesNotMatch([topic, question, intro, exhibitHint].join(" "), /[:;]/);
+
+    const card = cards.find((node) => node.href === "#case/" + item.id);
+    assert.ok(card.textContent.includes(question));
+    renderCases(root, { id: item.id });
+    for (const heading of [card.querySelector("h2"), root.querySelector("h1")]) {
+      const label = heading.textContent;
+      assert.ok(label.includes(topic));
+      assert.ok(label.indexOf(topic) < label.indexOf(item.title));
+    }
+    const body = root.textContent;
+    assert.ok(body.includes(intro));
+    assert.ok(body.indexOf(intro) < body.indexOf(item.brief));
+    if (item.exhibit) {
+      assert.ok(body.includes(exhibitHint));
+      assert.ok(body.indexOf(exhibitHint) < body.indexOf(item.exhibit.title));
+    }
+  }
 });

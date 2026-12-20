@@ -4,9 +4,19 @@
 
 A product manager reviewing a support model sees 95% accuracy. A reviewer sees four messages in the wrong queues. A staffing lead sees 40 minutes of work. All three are looking at the same batch.
 
-I wanted a reader to reconcile those views before making a launch recommendation. The first interaction is a cutoff they can change. The next is a specific customer request they can inspect.
+I wanted a reader to reconcile those views before making a launch recommendation. The guide now starts with the customer’s words. The numbers come next.
 
-## Start with the denominator
+## What changed after the first version
+
+The first version opened with a slider and 100 messages. It assumed readers already knew what routing meant. Someone could find the winning setting without understanding whose problem they had solved.
+
+I changed the first interaction to a single withdrawal report. Readers can agree with the suggested team or redirect the message. The [full exercise](https://amit-dommeti.github.io/fintech-ai-native-pm-guide/#lab/eval) then follows that same report as the reader changes the cutoff. The moment it moves to human review is visible.
+
+The same principle shaped the curriculum. Each lesson starts with the topic in plain language, the consequence for a customer and a decision a product manager can make. A [five-decision introduction](https://amit-dommeti.github.io/fintech-ai-native-pm-guide/#start) gives a first-time reader a place to start. The shorter essentials track keeps technical depth available through the full collection.
+
+I would judge this change by asking a reader to explain why the withdrawal went to the wrong team and what they would change for the next customer. Finding the right setting alone would tell me very little.
+
+## Which decisions count toward accuracy?
 
 The rule sends messages with scores at or above the cutoff to the predicted team. A person reviews each remaining message in two minutes. The sample contains 100 messages, so a 90-minute review budget covers 45 of them.
 

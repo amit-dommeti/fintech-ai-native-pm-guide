@@ -28,20 +28,20 @@ const num = (k, v) => `<div><small>${k}</small><strong>${v}</strong></div>`;
 
 const capacityLab = {
   prompt:
-    "Handle 36 million attempts in a 30-day month. Size the smallest pool for a sale, with 30% headroom and one worker offline.",
+    "Plan for 36 million checkout attempts in 30 days. Find the fewest workers that can handle a sale plus 30% extra traffic with one worker offline.",
   initial: { millions: 36, peak: 2, workers: 2 },
   controls:
     `<label class="xp-volume">Monthly attempts <output data-value="millions"></output><input type="range" aria-label="Monthly attempts, millions" min="1" max="90" step="1" value="36" data-dial="millions"></label>` +
-    choices("peak", "Peak load", [
+    choices("peak", "Busiest moment compared with average", [
       [2, "2×", "Typical"],
       [8, "8×", "Sale"],
       [15, "15×", "Viral"],
     ]) +
-    `<div><small>Workers provisioned</small><div class="xp-step"><button type="button" data-delta="-1" aria-label="Remove a worker">−</button><output data-value="workers"></output><button type="button" data-delta="1" aria-label="Add a worker">+</button></div></div>
-    <p>Each available worker sustains 50 attempts per second at the chosen latency target.</p>`,
+    `<div><small>Total workers</small><div class="xp-step"><button type="button" data-delta="-1" aria-label="Remove a worker">−</button><output data-value="workers"></output><button type="button" data-delta="1" aria-label="Add a worker">+</button></div></div>
+    <p>Each worker can handle 50 attempts per second. One worker is offline throughout this test.</p>`,
   explain: detail(
-    "Check the units",
-    `<p>Divide monthly attempts by 2,592,000 seconds. Multiply the average by the peak factor, then by 1.30. Divide by 50, round up and add one worker for the outage. Displayed rates are rounded after sizing.</p><p>The exercise assumes one request per attempt. Measure retry bursts, model calls and downstream bottlenecks before using this in a real capacity plan.</p>`,
+    "How to calculate the target",
+    `<p>A 30-day month has 2,592,000 seconds. Divide the monthly total by that number to get attempts per second. Multiply by the traffic spike you chose, then by 1.30 to allow for 30% extra demand.</p><p>Divide that target by 50, round up to a whole worker and add one for the outage. The chart rounds rates for display only. A real checkout may also need to handle retries and waits for other services.</p>`,
   ),
   update(state) {
     const { millions, workers, peak } = state;
@@ -54,10 +54,10 @@ const capacityLab = {
         : `${gap.toFixed(1)} attempts/s spare`;
     return {
       solved,
-      html: `<div class="xp-label">Throughput · attempts / second</div>
+      html: `<div class="xp-label">Checkout attempts per second</div>
       ${bar("Monthly average", mean, scale, mean.toFixed(1), "xp-gray")}
-      ${bar("Peak × " + peak, surge, scale, surge.toFixed(1), "xp-dark")}
-      ${bar("Test target", target, scale, target.toFixed(1), "xp-accent")}
+      ${bar("Busiest moment × " + peak, surge, scale, surge.toFixed(1), "xp-dark")}
+      ${bar("Target with 30% extra", target, scale, target.toFixed(1), "xp-accent")}
       ${bar("Capacity during outage", limit, scale, limit.toFixed(1), "xp-green")}
       <div class="xp-pool" aria-hidden="true">${Array.from({ length: workers }, (_, i) => `<span>${i === workers - 1 ? "×" : i + 1}</span>`).join("")}</div>
       <p>${workers - 1} online · 1 offline · <strong>${note}</strong></p>`,
@@ -67,41 +67,41 @@ const capacityLab = {
           : peak !== 8
             ? "Switch to the 8× sale spike."
             : workers < minimum
-              ? "The remaining workers cannot absorb the test target. Add capacity."
+              ? "The workers still online cannot handle the target. Add another worker."
               : workers > minimum
-                ? "You have headroom to spare. Can you remove another worker?"
-                : "Four workers cover the sale. With one offline, the other three can serve 150 attempts/s against a 144.4 target.",
+                ? "You have more workers than you need. Can you remove one?"
+                : "Four workers cover the sale. With one offline, the other three can handle 150 attempts per second. The target is 144.4.",
     };
   },
 };
 
 const economicsLab = {
   prompt:
-    "At $70 per avoided loss, prevent at least 60 losses and save $1,600 per month with at most 24 hours of review.",
+    "Assume each loss costs $70. Prevent at least 60 losses and save at least $1,600 a month while keeping human review within 24 hours.",
   initial: { route: 0, coverage: 0, loss: 80 },
   controls:
     choices(
       "route",
-      "Model route",
-      routes.map((r, i) => [i, r.name, r.cents + "¢ per call"]),
+      "AI model",
+      routes.map((r, i) => [i, r.name, r.cents + "¢ per order"]),
     ) +
     choices(
       "coverage",
-      "Share sent to reviewers",
+      "Orders sent to people",
       bands.map((n) => [n, n + "%"]),
     ) +
-    choices("loss", "Value of an avoided loss", [
+    choices("loss", "Cost of each loss", [
       [70, "$70", "Downside"],
       [80, "$80", "Base"],
       [100, "$100", "Upside"],
     ]) +
-    `<p>Monthly replay of 20,000 orders with 120 preventable losses. Each order gets one model call. Reviewers take five minutes per case at $30 an hour.</p>`,
+    `<p>Of 20,000 monthly orders, 120 could cause a loss. AI checks every order. A person takes five minutes to review an order at $30 an hour.</p>`,
   explain: detail(
-    "Check the replay assumptions",
-    `<p>Losses prevented by the model and reviewers together, counted once per order. Each wider review band includes the earlier band. These counts come from a fictional labeled sample.</p>
+    "How many losses does each option prevent?",
+    `<p>The table counts losses caught by AI and people together, once per order. Each column sends a different share of orders to people. The 4% group includes the 1% group. These examples are fictional.</p>
     <table><thead><tr><th>Review</th>${bands.map((b) => `<th>${b}%</th>`).join("")}</tr></thead>
     <tbody>${routes.map((r) => `<tr><th>${r.name}</th>${r.blocks.map((n) => `<td>${n}</td>`).join("")}</tr>`).join("")}</tbody></table>
-    <p>Monthly savings equal avoided losses in dollars less inference and review costs. Fixed costs, customer friction and wrongly stopped orders are outside this comparison. Check those separately before a pilot.</p>`,
+    <p>Multiply the losses prevented by the cost of each loss. Subtract the cost of running AI and paying reviewers. Before a real trial, also check fixed costs, delays and how often people stop legitimate orders.</p>`,
   ),
   update(state) {
     const {
@@ -119,21 +119,21 @@ const economicsLab = {
       solved,
       html: `<div class="xp-label">Monthly savings</div>
       <div class="xp-amount ${net < 0 ? "xp-negative" : ""}">${usd(net)}</div>
-      ${bar(prevents + " prevented × " + usd(state.loss), avoided, scale, "+" + usd(avoided), "xp-green")}
-      ${bar("Inference", inference, scale, usd(-inference), "xp-dark")}
+      ${bar(prevents + " losses × " + usd(state.loss), avoided, scale, "+" + usd(avoided), "xp-green")}
+      ${bar("AI checks", inference, scale, usd(-inference), "xp-dark")}
       ${bar(reviews.toLocaleString("en-US") + " manual reviews", payroll, scale, usd(-payroll), "xp-accent")}
       <div class="xp-badges">${badge(prevents + " prevented", prevents >= 60)}${badge(hours.toFixed(1) + " hours", hours <= 24)}${badge(usd(net) + " saved", net >= 1600)}</div>
-      <p>${state.loss === 70 ? "Downside scenario" : "Try the $70 downside scenario before deciding."}</p>`,
+      <p>${state.loss === 70 ? "Each loss prevented saves $70 before costs." : "Try $70 to see if the plan still saves enough."}</p>`,
       message:
         state.loss !== 70
-          ? "Set the loss value to $70 so the plan holds under the downside scenario."
+          ? "Set each loss to $70 to test the plan when catching an order saves less."
           : hours > 24
-            ? "Reviews exceed 24 hours. Target a smaller share."
+            ? "Reviews take more than 24 hours. Send fewer orders to people."
             : prevents < 60
-              ? "Too many losses slip through. Try a stronger route or review more orders."
+              ? "Too many losses slip through. Try a different AI model or review more orders."
               : net < 1600
-                ? "The protection goal holds, but savings fall short. Check the price of a model call."
-                : "Balanced with 1% review prevents 62 losses. The cheaper compact route saves slightly more here, but misses the protection goal.",
+                ? "You prevented enough losses. To save more money, check how much each AI model costs per order."
+                : "Balanced with 1% review prevents 62 losses. Compact with the same review rate saves slightly more and catches only 48.",
     };
   },
 };
@@ -143,13 +143,13 @@ function splitMix(label, share) {
 }
 const metricsLab = {
   prompt:
-    "Both customer groups improved, yet checkout conversion fell. Hold the earlier traffic mix fixed and explain the gap.",
+    "Both groups finished checkout more often, yet overall conversion fell. Use the earlier mix of customers for both periods and explain the gap.",
   initial: { mix: "observed", answer: "" },
   controls:
     `<div class="xp-base"><small>Completed checkouts / starts</small>
     <table><thead><tr><th>Customer</th><th>Before</th><th>After</th></tr></thead>
     <tbody>${cohorts.map((g) => `<tr><th>${g.name}</th>${[g.old, g.recent].map(([n, d]) => `<td>${rate((n * 100) / d)}<small>${n.toLocaleString("en-US")} / ${d.toLocaleString("en-US")}</small></td>`).join("")}</tr>`).join("")}</tbody></table></div>` +
-    choices("mix", "Weight both periods by", [
+    choices("mix", "Customer mix for the comparison", [
       ["observed", "Actual"],
       ["before", "Before"],
       ["after", "After"],
@@ -157,18 +157,18 @@ const metricsLab = {
     ]) +
     choices(
       "answer",
-      "What do the data support?",
+      "What do these numbers tell you?",
       [
-        ["cause", "The redesign caused a lift."],
+        ["cause", "The redesign caused more people to finish checkout."],
         ["traffic", "Traffic shifted toward first visits."],
-        ["decline", "Both groups converted less often."],
+        ["decline", "Both groups finished checkout less often."],
       ],
       true,
     ),
   explain: detail(
-    "Rebuild the comparison",
-    `<p>Count each checkout start once. Check for completion within seven days and give each start the same observation window. Overall conversion is the sum of each group’s conversion multiplied by its share of starts.</p>
-    <p>Use the earlier weights to isolate changes in group rates. The remaining difference comes from the shift in mix. Choosing later weights changes the split. Neither calculation proves what caused a change.</p>`,
+    "How to compare the same mix",
+    `<p>Count each checkout start once. Allow seven days for a purchase. In the earlier period, repeat customers started 80% of checkouts and first-time visitors started 20%. The overall rate is 80% of 95% plus 20% of 70%, or 90%.</p>
+    <p>Keep the same 80% and 20% shares and use the later completion rates. That gives 80% of 96% plus 20% of 74%, or 91.6%. This lets you measure the effect of changing the mix. The cause of each group’s improvement is still unknown.</p>`,
   ),
   update(state) {
     const { shares, rates, delta, solved } = metrics(state.mix, state.answer);
@@ -177,11 +177,11 @@ const metricsLab = {
       html: `<div class="xp-label">Share of starts</div>
       <div class="xp-legend"><span>Repeat</span><span>First visit</span></div>
       ${splitMix("Before", shares[0])}${splitMix("After", shares[1])}
-      <div class="xp-label xp-rule">Conversion · weighted</div>
+      <div class="xp-label xp-rule">Overall checkout conversion</div>
       <div class="xp-numbers">${num("Before", rate(rates[0]))}${num("After", rate(rates[1]))}${num("Change", pp(delta))}</div>
       <p>${
         state.mix === "observed"
-          ? "The headline rate drops 11.6 percentage points (pp). Replace actual traffic shares with one common mix."
+          ? "The overall rate falls from 90% to 78.4%, a drop of 11.6 percentage points (pp). Try using the same customer mix for both periods."
           : "With the same mix, conversion rises " +
             delta.toFixed(1) +
             " percentage points (pp). The observed change was −11.6 pp."
@@ -189,31 +189,31 @@ const metricsLab = {
       ${state.mix === "before" ? "<p><strong>+1.6 pp within groups</strong><br>−13.2 pp from shifting traffic<br>= −11.6 pp overall</p>" : ""}`,
       message:
         state.mix !== "before"
-          ? "Choose Before to hold the earlier shares fixed."
+          ? "Choose Before to use the earlier customer mix for both periods."
           : !state.answer
             ? "Choose an explanation for the change."
             : state.answer === "cause"
-              ? "A weighted comparison cannot isolate the effect of a redesign. Look at who arrived."
+              ? "Other changes could also affect how often people buy. Look at who started checkout."
               : state.answer === "decline"
-                ? "Repeat conversion rose one point. First visits improved four points. Compare their traffic shares."
-                : "First visits grew from 20% to 80% of starts. That shift more than offset the gains in each group. Ask what changed in acquisition before rolling back.",
+                ? "Repeat customers improved by one percentage point. First visits improved by four. Compare their shares of all checkout starts."
+                : "First visits grew from 20% to 80% of starts. That shift outweighed the gains in each group. Find out what brought in new visitors before undoing a change.",
     };
   },
 };
 
 function traceView(history) {
   const { step, trace, paid, jobs, available, solved } = recovery(history);
-  let panel = `<div class="xp-label">Order 41 · observed state</div><div class="xp-numbers">${num("Paid", paid === null ? "Unknown" : usd(paid))}${num("Shipping jobs", jobs)}</div>`;
+  let panel = `<div class="xp-label">Order 41 · What we know</div><div class="xp-numbers">${num("Paid", paid === null ? "Unknown" : usd(paid))}${num("Shipping jobs", jobs)}</div>`;
   if (step === "paid") {
-    panel += `<div class="xp-events"><small>Inbox · two events</small><p>E1 · Payment P7 succeeded</p><p>E2 · Order 41 paid by P7</p></div><h3>How should the queue handle them?</h3>`;
+    panel += `<div class="xp-events"><small>Two notices about one payment</small><p>E1 · Payment P7 succeeded</p><p>E2 · Order 41 paid by P7</p></div><h3>How should these notices trigger shipping?</h3>`;
   } else if (available.length) {
     panel += `<h3>${step === "unknown" ? "What is your next move?" : "Status is pending. What now?"}</h3>
-      <p>This service stores the response for a day. Reusing a key with the same request within that window returns the previous result when one exists.</p>`;
+      <p>A key is a label for a payment request. This service remembers the result for a day. Repeat the same request with the same key to get any result already recorded.</p>`;
   }
   if (available.length)
     panel += `<div class="xp-stack xp-choice">${available.map((action) => `<button type="button" data-act="${action}">${actions[action]}</button>`).join("")}</div>`;
   else
-    panel += `<h3>${solved ? "Ready to ship" : "Pause and reconcile"}</h3><p>${solved ? "One paid order now has one shipping job. Make the delivery handoff safe to retry, too." : "Reset the trace and try another path. The first attempt always succeeds behind the timeout."}</p>`;
+    panel += `<h3>${solved ? "Ready to ship" : "Pause and check the order"}</h3><p>${solved ? "One paid order now has one shipping job. The shipping service also needs a way to recognize repeat requests." : "Select Reset to try another path. In this example the first payment went through even though the receipt never arrived."}</p>`;
   return {
     solved,
     ended: !available.length,
@@ -234,7 +234,7 @@ function traceLab(section, finish) {
     result.textContent = solved
       ? "Solved. One $84 payment and one shipping job."
       : ended
-        ? "Try again. The trace stopped at a conflicting outcome."
+        ? "Try again. Aim for one payment and one shipping job."
         : "";
     if (focus) {
       const current = body.querySelector(".xp-trace li:last-child");
@@ -263,10 +263,10 @@ const labs = {
   capacity: capacityLab,
   recovery: {
     prompt:
-      "Recover one $84 order after a timeout. End with a single payment and exactly one shipping job.",
+      "Find out what happened to an $84 order after checkout stopped waiting. Charge the buyer once and ship one parcel.",
     explain: detail(
-      "Why two identifiers matter",
-      `<p>The payment request key identifies one attempt to collect money. The shipping key identifies the fulfillment obligation. A service may emit multiple confirmation events for one purchase.</p><p>This order ships as one parcel. If an order can split, use one key per planned shipment. Record the key and queue the job in a single transaction. The shipping service must also handle repeated delivery requests.</p>`,
+      "Why payments and shipments need separate labels",
+      `<p>The payment key tells the service which request you are repeating. The shipping key tells the warehouse which parcel to send. Two updates about the same purchase can have different event IDs, the labels for those updates.</p><p>Here, the whole order ships as one parcel. If orders can split into several parcels, give each planned shipment its own key. Save the key and the shipping job together so a failure cannot leave one without the other.</p>`,
     ),
   },
 };

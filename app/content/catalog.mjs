@@ -1,79 +1,83 @@
 import { money } from "./money.mjs";
 import { ai } from "./ai.mjs";
 import { launch } from "./launch.mjs";
+import { moneyIntros } from "./money-intros.mjs";
+import { aiIntros } from "./ai-intros.mjs";
+import { launchIntros } from "./launch-intros.mjs";
+const intros = { ...moneyIntros, ...aiIntros, ...launchIntros };
 export const lessons = [
   ...money.slice(0, 6),
   ...ai.slice(0, 6),
   ...ai.slice(6),
   ...money.slice(6),
   ...launch,
-];
+].map((l) => ({ ...l, ...intros[l.id] }));
 export const chapters = [
   [
     "flow",
     "Follow the money",
-    "Track a purchase from card authorization to reconciliation. See what happens when part of it comes back.",
+    "Learn why a bank can approve a payment while the shop still has no order.",
   ],
   [
     "model",
-    "Design with models",
-    "Decide when a model helps, how to ground a response and how to handle uncertainty.",
+    "Decide where AI helps",
+    "See how AI makes a guess, what it should check and when to ask a person.",
   ],
   [
     "agent",
-    "Give agents limits",
-    "Define a narrow permission, build the review step and test what happens when an order changes.",
+    "Set limits on AI actions",
+    "Decide when a shopping assistant can place an order and when it must ask again.",
   ],
   [
     "systems",
-    "Build reliable systems",
-    "Design contracts, handle duplicate events and recover when the answer never arrives.",
+    "Handle payment problems",
+    "Find out what to show a buyer when checkout freezes after they tap Pay.",
   ],
   [
     "measure",
     "Read the evidence",
-    "Separate a real improvement from a change in the traffic mix. Price the mistakes.",
+    "Tell whether a change helped shoppers or just made the numbers look better.",
   ],
   [
     "build",
     "Make the launch call",
-    "Turn an idea into a spec, inspect a prototype, run evaluations and plan a reversible release.",
+    "Write down the rules, test for mistakes and decide when to pause a launch.",
   ],
 ];
 export const labs = [
   [
     "eval",
-    "Set a routing threshold",
+    "When should a person check a message?",
     "Find a cutoff that protects cardholders without overwhelming reviewers.",
     "build-4",
   ],
   [
     "policy",
-    "Bound an agent’s authority",
+    "What did the buyer agree to?",
     "Inspect 15 orders and fix the rules for a delegated purchase.",
     "agent-2",
   ],
   [
     "recovery",
-    "Recover a missing response",
+    "Did the buyer already pay?",
     "Resolve a timeout and two confirmations without shipping twice.",
     "systems-2",
   ],
   [
     "metrics",
-    "Explain a conversion dip",
+    "Why are fewer shoppers finishing?",
     "Change the traffic mix and compare like with like.",
     "measure-2",
   ],
   [
     "capacity",
-    "Size the worker pool",
+    "Can checkout keep up with a sale?",
     "Survive a peak in demand with one worker offline.",
     "systems-5",
   ],
   [
     "economics",
-    "Price a human review",
+    "Is it worth checking more orders?",
     "Balance model cost, manual work and the downside of a missed incident.",
     "measure-3",
   ],

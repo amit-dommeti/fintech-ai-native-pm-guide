@@ -36,6 +36,8 @@ test("Imported progress keeps valid identifiers once and strips extra fields", (
     marks: ["flow-1", "flow-1", "metrics"],
     path: "flow",
     last: "flow-1",
+    lessonMode: "",
+    pace: 3,
     cards: {
       a: { due: 0, box: 0, other: "ignored" },
       unknown: { due: 1, box: 1 },
@@ -50,6 +52,8 @@ test("Imported progress keeps valid identifiers once and strips extra fields", (
     marks: ["flow-1"],
     path: "flow",
     last: "flow-1",
+    lessonMode: "",
+    pace: 3,
     cards: { a: { due: 0, box: 0 } },
   });
   imported.cards.a.due = now;
@@ -280,7 +284,7 @@ test("The stress test explains the hold at every cutoff, including full manual r
     assert.ok(verdict.includes(minutes + " minutes"));
     assert.match(verdict, /No cutoff meets both targets/);
     if (t < 100) assert.ok(verdict.includes("from " + wrong + " to " + (wrong + 1)));
-    else assert.doesNotMatch(verdict, /Misroutes rise/);
+    else assert.doesNotMatch(verdict, /wrong team rise/);
   }
 });
 
