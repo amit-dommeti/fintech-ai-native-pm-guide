@@ -7,6 +7,8 @@ export const fresh = () => ({
   marks: [],
   cards: {},
   last: "",
+  lessonMode: "",
+  pace: 3,
   path: "all",
 });
 export function hydrate(parsed, valid) {
@@ -20,6 +22,9 @@ export function hydrate(parsed, valid) {
       ];
   }
   if (valid.lessons.includes(parsed.last)) state.last = parsed.last;
+  if (state.last && ["core", "start"].includes(parsed.lessonMode))
+    state.lessonMode = parsed.lessonMode;
+  if ([1, 2, 3, 6].includes(parsed.pace)) state.pace = parsed.pace;
   if (valid.paths.includes(parsed.path)) state.path = parsed.path;
   for (const [id, value] of Object.entries(parsed.cards || {})) {
     if (
@@ -49,6 +54,9 @@ export function findLessons(lessons, query) {
   const words = query.trim().toLowerCase().split(/\s+/);
   return lessons.filter((l) => {
     const text = [
+      l.topic,
+      l.intro,
+      l.why,
       l.title,
       l.summary,
       ...l.terms.flat(),
@@ -61,12 +69,15 @@ export function findLessons(lessons, query) {
     return words.every((w) => text.includes(w));
   });
 }
+export function forTrack(lessons, track) {
+  if (track === "all") return lessons;
+  if (track === "core") return lessons.filter((l) => l.level === "core");
+  return lessons.filter((l) => l.id.split("-")[0] === track);
+}
 export function plan(lessons, track, perWeek) {
   if (!Number.isInteger(perWeek) || perWeek < 1)
     throw Error("Expected a positive pace.");
-  const items = lessons.filter(
-    (l) => track === "all" || l.id.split("-")[0] === track,
-  );
+  const items = forTrack(lessons, track);
   const weeks = [];
   for (let i = 0; i < items.length; i += perWeek)
     weeks.push(items.slice(i, i + perWeek));

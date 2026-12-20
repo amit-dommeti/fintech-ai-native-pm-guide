@@ -1,7 +1,7 @@
-import { moneyTraces } from "../content/money-traces.mjs?v=0a40cd79172f";
-import { launchTraces } from "../content/launch-traces.mjs?v=0a40cd79172f";
-import { aiTraces } from "../content/ai-traces.mjs?v=0a40cd79172f";
-import { escapeText as esc } from "../core/desk.mjs?v=0a40cd79172f";
+import { moneyTraces } from "../content/money-traces.mjs?v=da9901028725";
+import { launchTraces } from "../content/launch-traces.mjs?v=da9901028725";
+import { aiTraces } from "../content/ai-traces.mjs?v=da9901028725";
+import { escapeText as esc } from "../core/desk.mjs?v=da9901028725";
 export const traces = { ...moneyTraces, ...aiTraces, ...launchTraces };
 export function walk(node, id) {
   const { title, steps } = traces[id];

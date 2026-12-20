@@ -1,7 +1,7 @@
-import { download, escapeText } from "../core/desk.mjs?v=0a40cd79172f";
-import { evaluate, messages } from "../core/eval.mjs?v=0a40cd79172f";
-import { base, inspect, tests } from "../core/policy.mjs?v=0a40cd79172f";
-import { recovery } from "../core/experiments.mjs?v=0a40cd79172f";
+import { download, escapeText } from "../core/desk.mjs?v=da9901028725";
+import { evaluate, messages } from "../core/eval.mjs?v=da9901028725";
+import { base, inspect, tests } from "../core/policy.mjs?v=da9901028725";
+import { recovery } from "../core/experiments.mjs?v=da9901028725";
 
 const result = evaluate(92);
 const shifted = evaluate(
@@ -27,7 +27,7 @@ export const examples = {
       decision:
         "Test a score cutoff of 92 in parallel with the existing queue. Keep every customer message under human control. Hold the public rollout.",
       scope:
-        "Classify incoming card questions by destination. The model can suggest a queue. Staff decide where to send each message and handle every account action.",
+        "AI can suggest which support team should handle each card question. Staff decide where to send each message and handle every account action.",
       assumption:
         "A high score distinguishes routine requests from ambiguous ones. Reports of unauthorized activity could still receive a confident but incorrect label.",
       evidence: `At 92, the model would route ${result.auto} of ${result.total} fictional messages automatically with ${result.wrong} misroutes. The other ${result.review} need ${result.minutes} minutes of review at two minutes each. That leaves ${90 - result.minutes} minutes of headroom. The sample is small and synthetic.`,
@@ -96,7 +96,7 @@ export const fields = {
   ],
   evidence: [
     "Evidence and limits",
-    "Give the result, denominator and one limitation.",
+    "Say what happened, how many examples you checked and what you still don’t know.",
   ],
   criteria: [
     "Launch criteria",
@@ -188,7 +188,7 @@ export function renderBrief(el) {
         <div>
           <p class="kicker">Product workshop</p>
           <h1>Brief builder</h1>
-          <p>Choose a fictional decision, challenge the evidence and write a memo your team could act on.</p>
+          <p>A brief is a short document that helps a team make a decision. Start with an example, explain what you would launch and say what would make you stop.</p>
         </div>
         <p class="brief-privacy"><strong>Temporary drafts</strong>Use fictional details only. Edits stay in this tab as you browse the guide. Reloading or closing it clears them.</p>
       </div>
