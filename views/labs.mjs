@@ -1,6 +1,6 @@
-import { evaluate, messages, clears } from "../core/eval.mjs";
-import { tests, checks, base, inspect } from "../core/policy.mjs";
-import { download } from "../core/desk.mjs";
+import { evaluate, messages, clears } from "../core/eval.mjs?v=0a40cd79172f";
+import { tests, checks, base, inspect } from "../core/policy.mjs?v=0a40cd79172f";
+import { download } from "../core/desk.mjs?v=0a40cd79172f";
 
 // The changed label affects the decision, but it cannot change the queue size.
 export function stressVerdict(cutoff) {

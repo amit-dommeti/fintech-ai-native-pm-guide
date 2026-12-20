@@ -1,7 +1,7 @@
-import { download, escapeText } from "../core/desk.mjs";
-import { evaluate, messages } from "../core/eval.mjs";
-import { base, inspect, tests } from "../core/policy.mjs";
-import { recovery } from "../core/experiments.mjs";
+import { download, escapeText } from "../core/desk.mjs?v=0a40cd79172f";
+import { evaluate, messages } from "../core/eval.mjs?v=0a40cd79172f";
+import { base, inspect, tests } from "../core/policy.mjs?v=0a40cd79172f";
+import { recovery } from "../core/experiments.mjs?v=0a40cd79172f";
 
 const result = evaluate(92);
 const shifted = evaluate(

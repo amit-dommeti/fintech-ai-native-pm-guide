@@ -1,4 +1,4 @@
-import { cases } from "../content/cases.mjs";
+import { cases } from "../content/cases.mjs?v=0a40cd79172f";
 
 const number = (n) => String(n).padStart(2, "0");
 const labels = ["A", "B", "C"];

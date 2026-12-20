@@ -7,7 +7,7 @@ import {
   metrics,
   recovery,
   routes,
-} from "../core/experiments.mjs";
+} from "../core/experiments.mjs?v=0a40cd79172f";
 
 const usd = (n) =>
   (n < 0 ? "−" : "") + "$" + Math.abs(n).toLocaleString("en-US");

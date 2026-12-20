@@ -1,6 +1,6 @@
-import { money } from "./money.mjs";
-import { ai } from "./ai.mjs";
-import { launch } from "./launch.mjs";
+import { money } from "./money.mjs?v=0a40cd79172f";
+import { ai } from "./ai.mjs?v=0a40cd79172f";
+import { launch } from "./launch.mjs?v=0a40cd79172f";
 export const lessons = [
   ...money.slice(0, 6),
   ...ai.slice(0, 6),

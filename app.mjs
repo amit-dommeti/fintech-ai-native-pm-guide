@@ -1,12 +1,12 @@
-import { walk } from "./views/walk.mjs";
+import { walk } from "./views/walk.mjs?v=0a40cd79172f";
 import {
   lessons,
   chapters,
   cards,
   labs,
   references,
-} from "./content/catalog.mjs";
-import { cases } from "./content/cases.mjs";
+} from "./content/catalog.mjs?v=0a40cd79172f";
+import { cases } from "./content/cases.mjs?v=0a40cd79172f";
 import {
   hydrate,
   key,
@@ -17,12 +17,12 @@ import {
   plan,
   download,
   escapeText as esc,
-} from "./core/desk.mjs";
-import { plate } from "./views/plates.mjs";
-import { routing, policy } from "./views/labs.mjs";
-import { renderExperiment } from "./views/experiments.mjs";
-import { renderCases } from "./views/cases.mjs";
-import { renderBrief } from "./views/brief.mjs";
+} from "./core/desk.mjs?v=0a40cd79172f";
+import { plate } from "./views/plates.mjs?v=0a40cd79172f";
+import { routing, policy } from "./views/labs.mjs?v=0a40cd79172f";
+import { renderExperiment } from "./views/experiments.mjs?v=0a40cd79172f";
+import { renderCases } from "./views/cases.mjs?v=0a40cd79172f";
+import { renderBrief } from "./views/brief.mjs?v=0a40cd79172f";
 
 const $ = (s) => document.querySelector(s);
 const main = $("#main");
