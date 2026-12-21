@@ -2,7 +2,7 @@
 
 **What does a product manager do when AI is part of the product?** Pick a customer problem, decide what the software can do on its own and test what happens when it gets something wrong.
 
-**[Start with five decisions](https://amit-dommeti.github.io/fintech-ai-native-pm-guide/#start)** · [Browse PM essentials](https://amit-dommeti.github.io/fintech-ai-native-pm-guide/#lessons/core) · [Try the support lab](https://amit-dommeti.github.io/fintech-ai-native-pm-guide/#lab/eval) · [See the design decisions](docs/decisions.md) · [Changelog](CHANGELOG.md)
+**[Start with five decisions](https://amit-dommeti.github.io/fintech-ai-native-pm-guide/#start)** · [Browse PM essentials](https://amit-dommeti.github.io/fintech-ai-native-pm-guide/#lessons/core) · [Try the support lab](https://amit-dommeti.github.io/fintech-ai-native-pm-guide/#lab/eval) · [See the design decisions](docs/decisions.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md)
 
 [![A customer reports a withdrawal. You choose which team should help.](docs/images/guide.jpg)](https://amit-dommeti.github.io/fintech-ai-native-pm-guide/)
 
